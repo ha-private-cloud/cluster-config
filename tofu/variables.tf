@@ -241,3 +241,14 @@ variable "ingress_tls_secret_name" {
   type        = string
   default     = "clusterkeep-tls"
 }
+
+variable "network_policy_environments" {
+  description = "Environments with network policies, by tofu workspace name. Anything not listed is unrestricted."
+  type        = set(string)
+  default     = ["default"]
+
+  validation {
+    condition     = alltrue([for e in var.network_policy_environments : contains(["default", "prv", "prd"], e)])
+    error_message = "Environments must be default, prv or prd."
+  }
+}
