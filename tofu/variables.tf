@@ -222,12 +222,6 @@ variable "cloudflare_tunnel_ingress" {
       service   = "auth-api"
       port      = 80
     },
-    {
-      hostname  = "admin.clusterkeep.com"
-      namespace = "admin-ui-prd-pub"
-      service   = "admin-ui"
-      port      = 80
-    },
   ]
 
   validation {
