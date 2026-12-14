@@ -239,7 +239,7 @@ variable "ingress_tls_secret_name" {
 variable "network_policy_environments" {
   description = "Environments with network policies, by tofu workspace name. Anything not listed is unrestricted."
   type        = set(string)
-  default     = ["default"]
+  default     = ["default", "prv"]
 
   validation {
     condition     = alltrue([for e in var.network_policy_environments : contains(["default", "prv", "prd"], e)])
