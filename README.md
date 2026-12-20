@@ -5,6 +5,7 @@ The shared services inside the Talos cluster that every ClusterKeep app relies o
 ## What it installs
 
 - **ingress-nginx** as a DaemonSet on the host network of each worker, so it listens on ports 80 and 443 directly. There's no load balancer on bare metal.
+- **cert-manager**, which gets a Let's Encrypt certificate for `*.lab.clusterkeep.com` and `admin.clusterkeep.com` and renews it. It proves ownership through a temporary Cloudflare DNS record, so the sites stay internal. ingress-nginx serves this certificate to any ingress whose `tls` block has no `secretName`.
 - **csi-driver-nfs** with one StorageClass, `nfs-csi`, which is the default. It points at 192.168.0.148, the address of the highly available NFS pair from `proxmox-tofu`, so volumes follow whichever NFS VM is serving. The volumes use the `Retain` reclaim policy.
 - **Headlamp**, the Kubernetes dashboard, at headlamp.clusterkeep.dev.net. It signs in through auth-api, with its client settings read from `cluster-auth`'s state.
 - **Nexus** as the container registry. The web interface is at nexus.clusterkeep.dev.net and Docker images go to registry.clusterkeep.dev.net. Its Java memory is sized to fit inside the pod's limit.
@@ -44,6 +45,14 @@ cluster-cli tofu cluster-config apply
 Changing a namespace here deletes the old one and everything in it, so redeploy the apps that used it straight after.
 
 ## Reaching the internal sites
+
+The sites are moving from `clusterkeep.dev.net` to `lab.clusterkeep.com`, where browsers trust the certificate without installing anything. The lab machines' admin pages answer on both names for now. The new names need this line in `/etc/dnsmasq.d/clusterkeep.conf` on the CI bastion:
+
+```
+address=/lab.clusterkeep.com/192.168.0.31
+```
+
+`lab_certificate_issuer` starts on Let's Encrypt's staging service, which browsers don't trust. Switch it to `letsencrypt-production` once the staging certificate is issued.
 
 Every `*.clusterkeep.dev.net` name is resolved by the dnsmasq server on the CI bastion. From another machine on the network, use the bastion as its DNS server.
 

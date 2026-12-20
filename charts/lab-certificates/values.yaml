@@ -1,0 +1,7 @@
+# Set by tofu/cert-manager.tf
+issuer: letsencrypt-staging
+dnsNames: []
+secretName: lab-tls
+cloudflare:
+  zone: ""
+  secretRef: ""

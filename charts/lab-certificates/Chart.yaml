@@ -1,0 +1,5 @@
+apiVersion: v2
+name: lab-certificates
+description: Let's Encrypt issuers and the shared certificate for the internal sites
+type: application
+version: 0.1.0

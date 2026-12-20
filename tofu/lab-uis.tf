@@ -74,24 +74,37 @@ resource "kubernetes_ingress_v1" "lab_ui" {
   spec {
     ingress_class_name = "nginx"
 
+    # No secret_name, so ingress-nginx serves its default Let's Encrypt certificate.
     tls {
-      hosts       = [each.value.hostname]
-      secret_name = var.ingress_tls_secret_name
+      hosts = [each.value.hostname]
     }
 
-    rule {
-      host = each.value.hostname
+    dynamic "tls" {
+      for_each = compact([each.value.legacy_hostname])
 
-      http {
-        path {
-          path      = "/"
-          path_type = "Prefix"
+      content {
+        hosts       = [tls.value]
+        secret_name = var.ingress_tls_secret_name
+      }
+    }
 
-          backend {
-            service {
-              name = kubernetes_service.lab_ui[each.key].metadata[0].name
-              port {
-                name = "https"
+    dynamic "rule" {
+      for_each = compact([each.value.hostname, each.value.legacy_hostname])
+
+      content {
+        host = rule.value
+
+        http {
+          path {
+            path      = "/"
+            path_type = "Prefix"
+
+            backend {
+              service {
+                name = kubernetes_service.lab_ui[each.key].metadata[0].name
+                port {
+                  name = "https"
+                }
               }
             }
           }

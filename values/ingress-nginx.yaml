@@ -4,3 +4,6 @@ controller:
   dnsPolicy: ClusterFirstWithHostNet
   service:
     type: ClusterIP
+  extraArgs:
+    # Used by any ingress whose tls block has no secretName. Issued in tofu/cert-manager.tf.
+    default-ssl-certificate: ingress-nginx/lab-tls

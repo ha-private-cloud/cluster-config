@@ -248,27 +248,66 @@ variable "network_policy_environments" {
 }
 
 variable "lab_uis" {
-  description = "Admin pages on lab machines outside the cluster, published through the internal ingress."
+  description = "Admin pages on lab machines outside the cluster, published through the internal ingress. legacy_hostname keeps the old clusterkeep.dev.net address working."
   type = map(object({
-    hostname  = string
-    addresses = list(string)
-    port      = number
+    hostname        = string
+    legacy_hostname = optional(string)
+    addresses       = list(string)
+    port            = number
   }))
   default = {
     pve = {
-      hostname  = "pve.clusterkeep.dev.net"
-      addresses = ["192.168.0.242", "192.168.0.250", "192.168.0.244"]
-      port      = 8006
+      hostname        = "pve.lab.clusterkeep.com"
+      legacy_hostname = "pve.clusterkeep.dev.net"
+      addresses       = ["192.168.0.242", "192.168.0.250", "192.168.0.244"]
+      port            = 8006
     }
     pve-fw = {
-      hostname  = "pve-fw.clusterkeep.dev.net"
-      addresses = ["192.168.0.147"]
-      port      = 8006
+      hostname        = "pve-fw.lab.clusterkeep.com"
+      legacy_hostname = "pve-fw.clusterkeep.dev.net"
+      addresses       = ["192.168.0.147"]
+      port            = 8006
     }
     opnsense = {
-      hostname  = "opnsense.clusterkeep.dev.net"
-      addresses = ["192.168.0.62"]
-      port      = 443
+      hostname        = "opnsense.lab.clusterkeep.com"
+      legacy_hostname = "opnsense.clusterkeep.dev.net"
+      addresses       = ["192.168.0.62"]
+      port            = 443
     }
+  }
+}
+
+variable "cert_manager_namespace" {
+  description = "Namespace to install cert-manager into."
+  type        = string
+  default     = "cert-manager"
+}
+
+variable "cert_manager_chart_version" {
+  description = "Version of the cert-manager Helm chart to install."
+  type        = string
+  default     = "v1.21.4"
+}
+
+variable "cert_manager_cloudflare_api_token" {
+  description = "Cloudflare API token cert-manager uses to prove ownership of clusterkeep.com. Needs only DNS edit and Zone read on that zone, so keep it separate from cloudflare_api_token."
+  type        = string
+  sensitive   = true
+}
+
+variable "lab_certificate_names" {
+  description = "Names on the Let's Encrypt certificate that ingress-nginx serves by default."
+  type        = list(string)
+  default     = ["*.lab.clusterkeep.com", "admin.clusterkeep.com"]
+}
+
+variable "lab_certificate_issuer" {
+  description = "Let's Encrypt issuer to use. Staging certificates aren't trusted by browsers but have generous rate limits, so prove a change there first."
+  type        = string
+  default     = "letsencrypt-staging"
+
+  validation {
+    condition     = contains(["letsencrypt-staging", "letsencrypt-production"], var.lab_certificate_issuer)
+    error_message = "Issuer must be letsencrypt-staging or letsencrypt-production."
   }
 }
