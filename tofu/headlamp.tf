@@ -29,8 +29,8 @@ resource "helm_release" "headlamp" {
   ]
 
   # Kept out of `values` - helm_release.values isn't sensitive and renders in full in plan output.
-  set_sensitive {
+  set_sensitive = [{
     name  = "config.oidc.clientSecret"
     value = data.terraform_remote_state.cluster_auth.outputs.headlamp_oidc_client_secret
-  }
+  }]
 }
