@@ -246,3 +246,29 @@ variable "network_policy_environments" {
     error_message = "Environments must be default, prv or prd."
   }
 }
+
+variable "lab_uis" {
+  description = "Admin pages on lab machines outside the cluster, published through the internal ingress."
+  type = map(object({
+    hostname  = string
+    addresses = list(string)
+    port      = number
+  }))
+  default = {
+    pve = {
+      hostname  = "pve.clusterkeep.dev.net"
+      addresses = ["192.168.0.242", "192.168.0.250", "192.168.0.244"]
+      port      = 8006
+    }
+    pve-fw = {
+      hostname  = "pve-fw.clusterkeep.dev.net"
+      addresses = ["192.168.0.147"]
+      port      = 8006
+    }
+    opnsense = {
+      hostname  = "opnsense.clusterkeep.dev.net"
+      addresses = ["192.168.0.62"]
+      port      = 443
+    }
+  }
+}
