@@ -52,7 +52,7 @@ The sites are moving from `clusterkeep.dev.net` to `lab.clusterkeep.com`, where 
 address=/lab.clusterkeep.com/192.168.0.31
 ```
 
-`lab_certificate_issuer` starts on Let's Encrypt's staging service, which browsers don't trust. Switch it to `letsencrypt-production` once the staging certificate is issued.
+`lab_certificate_issuer` uses Let's Encrypt's production service. To test a change to the certificate without using up its rate limits, switch it to `letsencrypt-staging` first. Browsers don't trust staging certificates.
 
 Every `*.clusterkeep.dev.net` name is resolved by the dnsmasq server on the CI bastion. From another machine on the network, use the bastion as its DNS server.
 

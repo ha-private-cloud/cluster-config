@@ -304,7 +304,7 @@ variable "lab_certificate_names" {
 variable "lab_certificate_issuer" {
   description = "Let's Encrypt issuer to use. Staging certificates aren't trusted by browsers but have generous rate limits, so prove a change there first."
   type        = string
-  default     = "letsencrypt-staging"
+  default     = "letsencrypt-production"
 
   validation {
     condition     = contains(["letsencrypt-staging", "letsencrypt-production"], var.lab_certificate_issuer)
